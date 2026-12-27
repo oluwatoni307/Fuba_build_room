@@ -20,9 +20,10 @@ export async function readSession(request: NextRequest): Promise<{ response: Nex
         },
       },
     });
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) return { response, role: null };
-    return { response, role: data.user.app_metadata?.role === "organiser" ? "organiser" : "team" };
+    const { data, error } = await supabase.auth.getClaims();
+    if (error || !data?.claims) return { response, role: null };
+    const appMeta = data.claims.app_metadata as { role?: string } | undefined;
+    return { response, role: appMeta?.role === "organiser" ? "organiser" : "team" };
   } catch {
     return { response, role: null };
   }

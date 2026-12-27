@@ -65,12 +65,18 @@ export async function loadMarkingWorkspace(
   requestedSprintId?: string,
   requestedTeamId?: string,
 ): Promise<MarkingWorkspace | null> {
-  const sprintsRes = await db
-    .from("sprints")
-    .select("id, number, name, stage, due_on")
-    .is("archived_at", null)
-    .order("number", { ascending: false });
-  if (sprintsRes.error) fail(sprintsRes.error.message);
+  const [sprintsRes, teamsRes, qAllRes, vAllRes, subsAllRes, marksAllRes] = await Promise.all([
+    db.from("sprints").select("id, number, name, stage, due_on").is("archived_at", null).order("number", { ascending: false }),
+    db.from("teams").select("id, name").order("name"),
+    db.from("questions").select("id, sprint_id, label, question_text, answer_type, points, position").order("position"),
+    db.from("video_items").select("id, sprint_id, label, what_to_look_for, points").order("label"),
+    db.from("submissions").select("id, sprint_id, team_id, video_link, state, sent_at, marked_late, reopened"),
+    db.from("marks").select("id, team_id, question_id, video_item_id, points, feedback"),
+  ]);
+  for (const r of [sprintsRes, teamsRes, qAllRes, vAllRes, subsAllRes, marksAllRes]) {
+    if (r.error) fail(r.error.message);
+  }
+
   const allSprints = sprintsRes.data ?? [];
   if (allSprints.length === 0) return null;
 
@@ -80,41 +86,26 @@ export async function loadMarkingWorkspace(
     allSprints.find((s) => s.stage === "open") ??
     allSprints[0]!;
 
-  const [teamsRes, questionsRes, videoRes, subsRes] = await Promise.all([
-    db.from("teams").select("id, name").order("name"),
-    db.from("questions").select("id, label, question_text, answer_type, points, position").eq("sprint_id", sprintRow.id).order("position"),
-    db.from("video_items").select("id, label, what_to_look_for, points").eq("sprint_id", sprintRow.id).order("label"),
-    db.from("submissions").select("id, team_id, video_link, state, sent_at, marked_late, reopened").eq("sprint_id", sprintRow.id),
-  ]);
-  for (const r of [teamsRes, questionsRes, videoRes, subsRes]) if (r.error) fail(r.error.message);
-
   const teamsData = teamsRes.data ?? [];
-  const questionsData = questionsRes.data ?? [];
-  const videoData = videoRes.data ?? [];
-  const subsByTeam = new Map((subsRes.data ?? []).map((s) => [s.team_id, s]));
+  const questionsData = (qAllRes.data ?? []).filter((q) => q.sprint_id === sprintRow.id);
+  const videoData = (vAllRes.data ?? []).filter((v) => v.sprint_id === sprintRow.id);
+  const subsByTeam = new Map((subsAllRes.data ?? []).filter((s) => s.sprint_id === sprintRow.id).map((s) => [s.team_id, s]));
 
-  const qIds = questionsData.map((q) => q.id);
-  const vIds = videoData.map((v) => v.id);
-  const [qMarksRes, vMarksRes] = await Promise.all([
-    qIds.length > 0 ? db.from("marks").select("id, team_id, question_id, points, feedback").in("question_id", qIds) : Promise.resolve({ data: [], error: null }),
-    vIds.length > 0 ? db.from("marks").select("id, team_id, video_item_id, points, feedback").in("video_item_id", vIds) : Promise.resolve({ data: [], error: null }),
-  ]);
-  if (qMarksRes.error) fail(qMarksRes.error.message);
-  if (vMarksRes.error) fail(vMarksRes.error.message);
+  const qIds = new Set(questionsData.map((q) => q.id));
+  const vIds = new Set(videoData.map((v) => v.id));
 
   const markByTeamQ = new Map<string, { id: string; points: number; feedback: string }>();
   const markByTeamV = new Map<string, { id: string; points: number; feedback: string }>();
   const markedCounts = new Map<string, number>();
 
-  for (const m of qMarksRes.data ?? []) {
-    if (!m.question_id) continue;
-    markByTeamQ.set(`${m.team_id}:${m.question_id}`, { id: m.id, points: Number(m.points), feedback: m.feedback ?? "" });
-    markedCounts.set(m.team_id, (markedCounts.get(m.team_id) ?? 0) + 1);
-  }
-  for (const m of vMarksRes.data ?? []) {
-    if (!m.video_item_id) continue;
-    markByTeamV.set(`${m.team_id}:${m.video_item_id}`, { id: m.id, points: Number(m.points), feedback: m.feedback ?? "" });
-    markedCounts.set(m.team_id, (markedCounts.get(m.team_id) ?? 0) + 1);
+  for (const m of marksAllRes.data ?? []) {
+    if (m.question_id && qIds.has(m.question_id)) {
+      markByTeamQ.set(`${m.team_id}:${m.question_id}`, { id: m.id, points: Number(m.points), feedback: m.feedback ?? "" });
+      markedCounts.set(m.team_id, (markedCounts.get(m.team_id) ?? 0) + 1);
+    } else if (m.video_item_id && vIds.has(m.video_item_id)) {
+      markByTeamV.set(`${m.team_id}:${m.video_item_id}`, { id: m.id, points: Number(m.points), feedback: m.feedback ?? "" });
+      markedCounts.set(m.team_id, (markedCounts.get(m.team_id) ?? 0) + 1);
+    }
   }
 
   const itemsPerTeam = questionsData.length + videoData.length;

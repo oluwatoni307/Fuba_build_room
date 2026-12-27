@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { z } from "zod";
 import { createDb, supabaseIsConfigured } from "./supabase-server";
@@ -50,15 +51,17 @@ export async function confirmEmailLink(tokenHash: string, type: EmailLinkType): 
   }
 }
 
-export async function getCurrentPerson(): Promise<{ role: Role; email: string; teamName: string | null } | null> {
+export const getCurrentPerson = cache(async (): Promise<{ role: Role; email: string; teamName: string | null } | null> => {
   const db = await createDb();
-  const { data } = await db.auth.getUser();
-  if (!data.user) return null;
-  const role: Role = data.user.app_metadata?.role === "organiser" ? "organiser" : "team";
+  const { data, error } = await db.auth.getClaims();
+  if (error || !data?.claims) return null;
+  const appMeta = data.claims.app_metadata as { role?: string } | undefined;
+  const role: Role = appMeta?.role === "organiser" ? "organiser" : "team";
   let teamName: string | null = null;
   if (role === "team") {
     const team = await db.from("teams").select("name").maybeSingle();
     teamName = team.data?.name ?? null;
   }
-  return { role, email: data.user.email ?? "", teamName };
-}
+  const email = typeof data.claims.email === "string" ? data.claims.email : "";
+  return { role, email, teamName };
+});
