@@ -4,6 +4,7 @@ import { getCurrentPerson } from "@/data/auth";
 import { signOutAction } from "../sign-in/actions";
 
 const links = [
+  { label: "Overview", href: "/organiser" },
   { label: "Marking", href: "/organiser/marking" },
   { label: "Teams", href: "/organiser/teams" },
   { label: "Sprint settings", href: "/organiser/settings" },

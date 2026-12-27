@@ -16,7 +16,7 @@ export async function middleware(request: NextRequest) {
     return go(role === "team" ? "/team" : "/sign-in");
   }
   if (!role) return go("/sign-in");
-  if (role === "organiser") return go("/organiser/marking");
+  if (role === "organiser") return go("/organiser");
   return response;
 }
 

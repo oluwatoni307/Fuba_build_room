@@ -5,7 +5,7 @@ import { setPassword, signIn, signOut } from "@/data/auth";
 
 export type FormState = { message: string };
 
-const home = (role: "organiser" | "team") => (role === "organiser" ? "/organiser/marking" : "/team");
+const home = (role: "organiser" | "team") => (role === "organiser" ? "/organiser" : "/team");
 
 export async function signInAction(_previous: FormState, form: FormData): Promise<FormState> {
   const result = await signIn(String(form.get("email") ?? ""), String(form.get("password") ?? ""));

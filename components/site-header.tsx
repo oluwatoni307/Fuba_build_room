@@ -26,7 +26,8 @@ export function SiteHeader({ links, who, initial, signOutAction }: { links: NavL
     try { localStorage.setItem("br:theme", value); } catch {}
   };
 
-  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isCurrent = (href: string) =>
+    href === "/organiser" || href === "/team" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
   const linkClass = (href: string) =>
     `rounded-lg px-3.5 py-2 text-[14px] font-medium transition-colors ${
       isCurrent(href) ? "bg-sage text-forest border border-sage-bd" : "border border-transparent text-muted hover:bg-mist hover:text-ink"

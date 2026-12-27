@@ -68,7 +68,9 @@ export function Overview({ workspace }: { workspace: TeamSprintWorkspace }) {
 
             {sprint.videoBrief && (
               <div className="mt-4 rounded-xl border border-line bg-mist p-4">
-                <p className="text-sm font-medium text-ink">Video brief ({videoSummary.itemCount} items, {videoSummary.totalPoints} points)</p>
+                <p className="text-sm font-medium text-ink">
+                  Video brief ({videoSummary.itemCount} {videoSummary.itemCount === 1 ? "item" : "items"}, {videoSummary.totalPoints} points)
+                </p>
                 <p className="mt-1 whitespace-pre-wrap text-sm text-muted">{sprint.videoBrief}</p>
               </div>
             )}
