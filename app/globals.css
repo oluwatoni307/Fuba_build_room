@@ -23,6 +23,7 @@
   --hero-fg: #F7F8FA;
   --hero-muted: #B6C4D3;
   --hero-bd: #232C38;
+  --hero-accent: #86B0D4;
   --ok-bg: #ECF3EF;
   --ok-fg: #24523B;
   --ok-bd: #C9DED3;
@@ -135,6 +136,7 @@
   --color-hero-fg: var(--hero-fg);
   --color-hero-muted: var(--hero-muted);
   --color-hero-bd: var(--hero-bd);
+  --color-hero-accent: var(--hero-accent);
   --color-ok-bg: var(--ok-bg);
   --color-ok-fg: var(--ok-fg);
   --color-ok-bd: var(--ok-bd);
