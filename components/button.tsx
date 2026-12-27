@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-const base = "inline-flex h-12 w-full items-center justify-center rounded-lg px-6 text-[14px] font-medium transition-colors md:w-auto";
+const base = "inline-flex h-11 w-full items-center justify-center rounded-lg px-5 text-[14px] font-medium transition-colors active:scale-[0.99] md:w-auto";
 const looks = {
   primary: "bg-action text-action-ink hover:bg-action-hover",
   ghost: "border border-edge bg-surface text-ink hover:bg-mist",

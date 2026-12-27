@@ -11,7 +11,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.08fr_1fr]">
-      {/* Left editorial showcase panel (desktop only) */}
+      {/* Left context panel (desktop only) */}
       <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-hero-bd bg-hero p-12 text-hero-fg lg:flex xl:p-16">
         <div
           aria-hidden="true"
@@ -35,19 +35,18 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
 
         <div className="relative max-w-lg">
           <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-hero-accent">
-            Future Builders Africa
+            Future Builders Africa · Internal Tool
           </p>
-          <h2 className="text-[40px] font-semibold leading-[1.12] tracking-[-0.03em] text-hero-fg xl:text-[44px]">
-            Weekly sprints, clear feedback, honest standings.
+          <h2 className="text-[38px] font-semibold leading-[1.14] tracking-[-0.03em] text-hero-fg xl:text-[42px]">
+            Build Room sprint tracker.
           </h2>
           <p className="mt-4 text-[16px] leading-7 text-hero-muted">
-            One calm workspace where Build Room teams draft answers, submit videos, and track published scores on West Africa Time.
+            Submit sprint answers, upload video links, mark submissions, publish scores, and track standings in West Africa Time.
           </p>
 
-          {/* Subtle pure-CSS cohort rhythm card */}
-          <div className="mt-10 rounded-2xl border border-hero-bd bg-hero-chip/55 p-5 backdrop-blur-sm">
+          <div className="mt-10 rounded-xl border border-hero-bd bg-hero-chip/55 p-5 backdrop-blur-sm">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[13px] font-medium text-hero-fg">Sprint rhythm</span>
+              <span className="text-[13px] font-medium text-hero-fg">Scoring format</span>
               <span className="rounded-full bg-hero-chip px-2.5 py-0.5 text-[12px] font-medium text-hero-muted tabular-nums">
                 WAT (UTC+1)
               </span>
@@ -70,11 +69,11 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         </div>
 
         <p className="relative text-[13px] text-hero-muted">
-          Invite-only cohort workspace · Private marks &amp; organiser feedback
+          Internal programme tool · Invite-only access
         </p>
       </aside>
 
-      {/* Right focused sign-in panel */}
+      {/* Right sign-in panel */}
       <main className="relative flex flex-col justify-between bg-surface px-6 py-8 sm:px-10 lg:px-14">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-[17px] font-semibold tracking-tight text-ink lg:invisible">
@@ -85,13 +84,13 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         </div>
 
         <div className="mx-auto my-auto w-full max-w-[380px] py-10">
-          <h1 className="text-[28px] font-semibold leading-9 tracking-[-0.025em] text-ink">
-            {setting ? "Set your password" : "Welcome back"}
+          <h1 className="text-[26px] font-semibold leading-8 tracking-[-0.025em] text-ink">
+            {setting ? "Set your password" : "Sign in"}
           </h1>
           <p className="mb-7 mt-1.5 text-[15px] leading-6 text-muted">
             {setting
-              ? "Choose a password for your team account to continue."
-              : "Sign in with the email linked to your Build Room team."}
+              ? "Choose a password for your account to continue."
+              : "Use the email linked to your team or organiser account."}
           </p>
 
           {!supabaseIsConfigured() ? (
@@ -115,7 +114,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         </div>
 
         <p className="text-center text-[13px] text-muted lg:text-left">
-          Invite-only workspace. Need access? Ask your Build Room organiser.
+          Need access? Contact the Build Room organiser.
         </p>
       </main>
     </div>
